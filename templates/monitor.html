@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Live Monitoring</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: white;
+        }
+
+        h2 {
+            margin-top: 20px;
+        }
+
+        .video-box {
+            background: white;
+            padding: 15px;
+            border-radius: 16px;
+            margin-top: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        img {
+            border-radius: 12px;
+            width: 640px;
+            height: 480px;
+        }
+
+        .timer {
+            margin-top: 15px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        a {
+            margin-top: 25px;
+            padding: 12px 22px;
+            background: #ef4444;
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<h2>🔴 Live Monitoring</h2>
+
+<div class="video-box">
+    <img src="{{ url_for('video_feed', minutes=minutes) }}">
+</div>
+
+<div class="timer">
+    Time Left: <span id="time"></span>
+</div>
+
+<a href="/dashboard">⬅ Stop & Go Back</a>
+
+<script>
+    let remaining = Number("{{ duration }}");
+
+    function updateTimer() {
+        const minutes = Math.floor(remaining / 60);
+        const seconds = remaining % 60;
+
+        document.getElementById("time").innerText =
+            minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
+
+        if (remaining <= 0) {
+    setTimeout(function() {
+        window.location.href = "/live-finish/{{ minutes }}";
+    }, 1500);  // wait 1.5 seconds
+    return;
+}
+
+        remaining--;
+    }
+
+    updateTimer();
+    setInterval(updateTimer, 1000);
+</script>
+                 
+</body>
+</html>
